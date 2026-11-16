@@ -4,6 +4,8 @@ A TypeScript library for managing stable element identifiers in mutable lists, i
 
 [Demos](https://github.com/mweidner037/articulated-demos)
 
+[Research paper](https://mattweidner.com/assets/pdf/articulated.pdf)
+
 ## Features
 
 - **Stable identifiers**: Elements keep their identity even as their indices change.
