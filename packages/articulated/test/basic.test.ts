@@ -766,6 +766,48 @@ describe("IdList", () => {
     });
   });
 
+  describe("slice", () => {
+    const ids = expandIds({ bunchId: "abc", counter: 0 }, 5);
+    const list = IdList.fromIds(ids);
+
+    const ranges: [start?: number, end?: number][] = [
+      [],
+      [2],
+      [undefined, 3],
+      [1, 4],
+      [-2],
+      [-4, -1],
+      [1, -2],
+      [-3, 4],
+      [-5, 5],
+      [-6, 6],
+      [5],
+      [6],
+      [0, -5],
+      [0, -6],
+      [2, 2],
+      [3, 1],
+      [-1, -3],
+      [1.9, 3.9],
+      [-2.9, -0.5],
+      [NaN, 2],
+      [1, NaN],
+      [-Infinity, Infinity],
+      [Infinity],
+      [0, -Infinity],
+    ];
+
+    for (const args of ranges) {
+      it(`matches Array.slice(${args.map(String).join(", ")})`, () => {
+        expect(list.slice(...args)).to.deep.equal(ids.slice(...args));
+      });
+    }
+
+    it("returns an empty array for an empty list", () => {
+      expect(IdList.new().slice(-1, 1)).to.deep.equal([]);
+    });
+  });
+
   describe("cursors", () => {
     it("should create cursor and read index back (left bind)", () => {
       let list = IdList.new();
