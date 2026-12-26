@@ -1,5 +1,6 @@
 import type { ElementId, SavedIdList } from "../src";
 import { equalsId, expandIds } from "../src";
+import { normalizeSliceRange } from "../src/internal/misc";
 
 interface ListElement {
   readonly id: ElementId;
@@ -271,6 +272,19 @@ export class IdListSimple {
     }
 
     throw new Error("Internal error");
+  }
+
+  /**
+   * Returns a slice of ids from the list, as an array.
+   *
+   * `start` and `end` are normalized as in `Array.slice`.
+   */
+  slice(start?: number, end?: number): ElementId[] {
+    [start, end] = normalizeSliceRange(this.length, start, end);
+
+    const ans: ElementId[] = [];
+    for (let i = start; i < end; i++) ans.push(this.at(i));
+    return ans;
   }
 
   /**

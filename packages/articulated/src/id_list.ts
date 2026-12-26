@@ -2,7 +2,7 @@ import { SparseIndices } from "sparse-array-rled";
 import type { ElementId } from "./element_id";
 import type { MutableLeafMap } from "./internal/leaf_map";
 import { LeafMap } from "./internal/leaf_map";
-import { checkCount } from "./internal/misc";
+import { checkCount, normalizeSliceRange } from "./internal/misc";
 import type { MutableSeqMap } from "./internal/seq_map";
 import { SeqMap, getAndBumpNextSeq } from "./internal/seq_map";
 import {
@@ -892,6 +892,19 @@ export class IdList {
 
       throw new Error("Internal error");
     }
+  }
+
+  /**
+   * Returns a slice of ids from the list, as an array.
+   *
+   * `start` and `end` are normalized as in `Array.slice`.
+   */
+  slice(start?: number, end?: number): ElementId[] {
+    [start, end] = normalizeSliceRange(this.length, start, end);
+
+    const ans: ElementId[] = [];
+    for (let i = start; i < end; i++) ans.push(this.at(i));
+    return ans;
   }
 
   /**
