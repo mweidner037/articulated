@@ -625,6 +625,11 @@ export class IdList {
   }
 
   /**
+   * @deprecated Instead use {@link slice} followed by {@link delete} on
+   * each returned id. You often need to do that anyway so that
+   * you get a copy of the deleted ids - for sending to collaborators,
+   * undo history, etc.
+   *
    * Deletes all ids with indexes in the range [from, to).
    *
    * @throws If any deleted index is out of bounds.
@@ -898,6 +903,12 @@ export class IdList {
    * Returns a slice of ids from the list, as an array.
    *
    * `start` and `end` are normalized as in `Array.slice`.
+   *
+   * To convert a large slice to a compact form, such as for sending over the
+   * network, put the returned ids into a new IdList and save it:
+   * ```ts
+   * const toDelete = IdList.fromIds(myList.slice(0, 10)).save(); // or saveCompact()
+   * ```
    */
   slice(start?: number, end?: number): ElementId[] {
     [start, end] = normalizeSliceRange(this.length, start, end);
