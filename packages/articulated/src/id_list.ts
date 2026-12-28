@@ -585,7 +585,9 @@ export class IdList {
    *
    * @param count Provide this to bulk-delete `count` ids,
    * starting with newId and proceeding with the same bunchId and sequential counters.
-   * __Note__: To delete multiple ids at sequential *indexes*, use deleteRange.
+   * __Note__: To delete multiple ids at sequential *indexes*,
+   * instead use {@link slice} followed by {@link delete} on
+   * each returned id.
    */
   delete(id: ElementId, count = 1) {
     checkCount(count);
@@ -906,6 +908,7 @@ export class IdList {
    *
    * To convert a large slice to a compact form, such as for sending over the
    * network, put the returned ids into a new IdList and save it:
+   *
    * ```ts
    * const toDelete = IdList.fromIds(myList.slice(0, 10)).save(); // or saveCompact()
    * ```
