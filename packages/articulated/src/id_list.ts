@@ -2,7 +2,7 @@ import { SparseIndices } from "sparse-array-rled";
 import type { ElementId } from "./element_id";
 import type { MutableLeafMap } from "./internal/leaf_map";
 import { LeafMap } from "./internal/leaf_map";
-import { checkCount } from "./internal/misc";
+import { checkCount, normalizeSliceRange } from "./internal/misc";
 import type { MutableSeqMap } from "./internal/seq_map";
 import { SeqMap, getAndBumpNextSeq } from "./internal/seq_map";
 import {
@@ -585,7 +585,9 @@ export class IdList {
    *
    * @param count Provide this to bulk-delete `count` ids,
    * starting with newId and proceeding with the same bunchId and sequential counters.
-   * __Note__: To delete multiple ids at sequential *indexes*, use deleteRange.
+   * __Note__: To delete multiple ids at sequential *indexes*,
+   * instead use {@link slice} followed by {@link delete} on
+   * each returned id.
    */
   delete(id: ElementId, count = 1) {
     checkCount(count);
@@ -625,6 +627,11 @@ export class IdList {
   }
 
   /**
+   * @deprecated Instead use {@link slice} followed by {@link delete} on
+   * each returned id. You often need to do that anyway so that
+   * you get a copy of the deleted ids - for sending to collaborators,
+   * undo history, etc.
+   *
    * Deletes all ids with indexes in the range [from, to).
    *
    * @throws If any deleted index is out of bounds.
@@ -892,6 +899,26 @@ export class IdList {
 
       throw new Error("Internal error");
     }
+  }
+
+  /**
+   * Returns a slice of ids from the list, as an array.
+   *
+   * `start` and `end` are normalized as in `Array.slice`.
+   *
+   * To convert a large slice to a compact form, such as for sending over the
+   * network, put the returned ids into a new IdList and save it:
+   *
+   * ```ts
+   * const toDelete = IdList.fromIds(myList.slice(0, 10)).save(); // or saveCompact()
+   * ```
+   */
+  slice(start?: number, end?: number): ElementId[] {
+    [start, end] = normalizeSliceRange(this.length, start, end);
+
+    const ans: ElementId[] = [];
+    for (let i = start; i < end; i++) ans.push(this.at(i));
+    return ans;
   }
 
   /**
